@@ -48,7 +48,7 @@
 <div class="modal" id="playerModal" onclick="if(event.target===this)closePlayer()"><div class="modalbox"><button class="close" onclick="closePlayer()">×</button><div class="eyebrow">ERWIN DRAMA+</div><h2 id="playerTitle">The Hidden CEO</h2><div class="screen"><div><div class="play">▶</div><strong id="playerEpisode">Episode 1</strong><p class="note">Add your finished movie or episode video here to enable playback.</p></div></div><p class="note">This demo player is a placeholder. Your actual video hosting, streaming security, user accounts, and payments can be connected during the next development stage.</p></div></div>
 <div class="toast" id="toast"></div>
 <script>
-function openPlayer(title,episode){window.open("https://player.cloudinary.com/embed/?cloud_name=ibc4i69w&public_id=Beneath_the_Suit_a_King_1795955534212_1","_blank");}
+function openPlayer(title,episode){window.open("https://player.cloudinary.com/embed/?cloud_name=ibc4i69w&public_id=Beneath_the_Suit_a_King_1795955534212_1","blank")}
 function closePlayer(){document.getElementById('playerModal').classList.remove('open');}
 function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.style.display='block';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
