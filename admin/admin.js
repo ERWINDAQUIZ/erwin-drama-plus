@@ -1,10 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 
 const DRAMA_FIELDS = "id,title,slug,description,publication_status,published_at,created_at,updated_at";
-const EPISODE_FIELDS = "id,drama_id,season_number,episode_number,title,description,publication_status,cloudinary_public_id,video_storage_path,published_at,created_at,updated_at";
+const EPISODE_FIELDS = "id,drama_id,season_number,episode_number,title,description,publication_status,cloudinary_public_id,video_storage_path,thumbnail_storage_path,published_at,created_at,updated_at";
 const VIDEO_BUCKET = "drama-videos";
+const THUMBNAIL_BUCKET = "drama-thumbnails";
 const VIDEO_MIME_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/x-m4v"]);
+const THUMBNAIL_EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
 const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
+const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
 const state = {
   supabase: null,
   config: null,
@@ -16,6 +19,11 @@ const state = {
   view: "dramas",
   filter: "all",
   search: "",
+  thumbnailFile: null,
+  thumbnailPath: null,
+  thumbnailObjectUrl: null,
+  thumbnailRequestId: 0,
+  removeThumbnail: false,
 };
 
 const el = (id) => document.getElementById(id);
@@ -381,7 +389,80 @@ function fillVideoOptions(selectedPath = "") {
   }
 }
 
+function resetEpisodeThumbnailState() {
+  state.thumbnailRequestId += 1;
+  if (state.thumbnailObjectUrl) URL.revokeObjectURL(state.thumbnailObjectUrl);
+  state.thumbnailFile = null;
+  state.thumbnailPath = null;
+  state.thumbnailObjectUrl = null;
+  state.removeThumbnail = false;
+  const input = el("episode-thumbnail-input");
+  const preview = el("episode-thumbnail-preview");
+  if (input) input.value = "";
+  if (preview) {
+    preview.removeAttribute("src");
+    preview.closest(".thumbnail-preview-wrap").hidden = true;
+  }
+  const removeButton = el("remove-episode-thumbnail");
+  if (removeButton) removeButton.hidden = true;
+}
+
+function showThumbnailPreview(source) {
+  const preview = el("episode-thumbnail-preview");
+  preview.src = source;
+  preview.closest(".thumbnail-preview-wrap").hidden = false;
+}
+
+async function loadThumbnailPreview(path, requestId) {
+  try {
+    const { data, error } = await state.supabase.storage.from(THUMBNAIL_BUCKET).createSignedUrl(path, 30 * 60);
+    if (requestId !== state.thumbnailRequestId) return;
+    if (error || !data?.signedUrl) throw error ?? new Error("Preview unavailable");
+    showThumbnailPreview(data.signedUrl);
+  } catch {
+    if (requestId === state.thumbnailRequestId) {
+      setFormMessage(episodeForm, "The saved thumbnail preview is unavailable. It will stay attached unless you replace or remove it.");
+    }
+  }
+}
+
+function handleThumbnailSelection(event) {
+  const file = event.currentTarget.files?.[0];
+  if (!file) return;
+  if (!Object.hasOwn(THUMBNAIL_EXTENSIONS, file.type)) {
+    setFormMessage(episodeForm, "Choose a JPEG, PNG, WebP, or AVIF image.");
+    event.currentTarget.value = "";
+    return;
+  }
+  if (file.size > MAX_THUMBNAIL_BYTES) {
+    setFormMessage(episodeForm, "Thumbnail images must be 5 MB or smaller.");
+    event.currentTarget.value = "";
+    return;
+  }
+  if (state.thumbnailObjectUrl) URL.revokeObjectURL(state.thumbnailObjectUrl);
+  state.thumbnailFile = file;
+  state.removeThumbnail = false;
+  state.thumbnailObjectUrl = URL.createObjectURL(file);
+  showThumbnailPreview(state.thumbnailObjectUrl);
+  el("remove-episode-thumbnail").hidden = false;
+  setFormMessage(episodeForm);
+}
+
+function removeEpisodeThumbnailSelection() {
+  if (state.thumbnailObjectUrl) URL.revokeObjectURL(state.thumbnailObjectUrl);
+  state.thumbnailObjectUrl = null;
+  state.thumbnailFile = null;
+  state.removeThumbnail = true;
+  el("episode-thumbnail-input").value = "";
+  const preview = el("episode-thumbnail-preview");
+  preview.removeAttribute("src");
+  preview.closest(".thumbnail-preview-wrap").hidden = true;
+  el("remove-episode-thumbnail").hidden = true;
+  setFormMessage(episodeForm);
+}
+
 function openEpisodeEditor(episode = null) {
+  resetEpisodeThumbnailState();
   episodeForm.reset();
   episodeForm.dataset.recordId = episode?.id ?? "";
   el("episode-dialog-title").textContent = episode ? "Edit episode" : "New episode";
@@ -393,8 +474,11 @@ function openEpisodeEditor(episode = null) {
   episodeForm.elements.description.value = episode?.description ?? "";
   episodeForm.elements.cloudinary_public_id.value = episode?.cloudinary_public_id ?? "";
   episodeForm.elements.publication_status.value = episode?.publication_status ?? "draft";
+  state.thumbnailPath = episode?.thumbnail_storage_path ?? null;
+  el("remove-episode-thumbnail").hidden = !state.thumbnailPath;
   setFormMessage(episodeForm);
   episodeDialog.showModal();
+  if (state.thumbnailPath) void loadThumbnailPreview(state.thumbnailPath, state.thumbnailRequestId);
   if (state.dramas.length) el("episode-drama").focus();
 }
 
@@ -444,14 +528,43 @@ async function saveEpisode(event) {
     publication_status: status,
     cloudinary_public_id: publicId || null,
     video_storage_path: videoPath || null,
+    thumbnail_storage_path: existing?.thumbnail_storage_path ?? null,
     published_at: publishedAtFor(status, existing),
     updated_at: new Date().toISOString(),
   };
-  await persistRecord("episodes", id, payload, episodeDialog, form);
+
+  const saveButton = form.querySelector('button[type="submit"]');
+  saveButton.disabled = true;
+  setFormMessage(form);
+  let uploadedThumbnailPath = null;
+  try {
+    if (state.thumbnailFile) {
+      uploadedThumbnailPath = await uploadEpisodeThumbnail(state.thumbnailFile);
+      payload.thumbnail_storage_path = uploadedThumbnailPath;
+    } else if (state.removeThumbnail) {
+      payload.thumbnail_storage_path = null;
+    }
+
+    const saved = await persistRecord("episodes", id, payload, episodeDialog, form);
+    if (!saved && uploadedThumbnailPath) {
+      const cleanupError = await removeThumbnailObjects([uploadedThumbnailPath]);
+      if (cleanupError) setFormMessage(form, "Episode save failed and its temporary image could not be removed. The image remains private; please retry or contact the project owner.");
+    }
+    if (saved && existing?.thumbnail_storage_path && existing.thumbnail_storage_path !== payload.thumbnail_storage_path) {
+      const cleanupError = await removeThumbnailObjects([existing.thumbnail_storage_path]);
+      if (cleanupError) setMessage(dashboardMessage, "Episode saved, but the previous private thumbnail could not be deleted.", "error");
+    }
+  } catch {
+    if (uploadedThumbnailPath) await removeThumbnailObjects([uploadedThumbnailPath]);
+    setFormMessage(form, "Thumbnail upload failed. Choose an allowed image up to 5 MB and try again.");
+  } finally {
+    saveButton.disabled = false;
+  }
 }
 
 async function persistRecord(table, id, payload, dialog, form) {
   const saveButton = form.querySelector('button[type="submit"]');
+  const wasDisabled = saveButton.disabled;
   saveButton.disabled = true;
   setFormMessage(form);
   try {
@@ -463,10 +576,12 @@ async function persistRecord(table, id, payload, dialog, form) {
     dialog.close();
     setMessage(dashboardMessage, id ? "Changes saved." : "Item added to the catalog.", "success");
     await loadCatalog();
+    return true;
   } catch (error) {
     setFormMessage(form, getFriendlyError(error));
+    return false;
   } finally {
-    saveButton.disabled = false;
+    saveButton.disabled = wasDisabled;
   }
 }
 
@@ -542,11 +657,32 @@ async function previewVideo(video) {
   videoPreviewDialog.showModal();
 }
 
-async function removeVideoObjects(paths) {
+async function removeStorageObjects(bucket, paths) {
   const uniquePaths = [...new Set(paths.filter(Boolean))];
   if (!uniquePaths.length) return null;
-  const { error } = await state.supabase.storage.from(VIDEO_BUCKET).remove(uniquePaths);
+  const { error } = await state.supabase.storage.from(bucket).remove(uniquePaths);
   return error ?? null;
+}
+
+async function removeVideoObjects(paths) {
+  return removeStorageObjects(VIDEO_BUCKET, paths);
+}
+
+async function removeThumbnailObjects(paths) {
+  return removeStorageObjects(THUMBNAIL_BUCKET, paths);
+}
+
+async function uploadEpisodeThumbnail(file) {
+  const extension = THUMBNAIL_EXTENSIONS[file.type];
+  if (!extension || file.size > MAX_THUMBNAIL_BYTES) throw new Error("Invalid thumbnail");
+  const path = `episodes/${crypto.randomUUID()}.${extension}`;
+  const { error } = await state.supabase.storage.from(THUMBNAIL_BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type,
+    upsert: false,
+  });
+  if (error) throw error;
+  return path;
 }
 
 async function deleteVideo(video) {
@@ -578,7 +714,7 @@ async function deleteCatalogItem(item) {
   const table = state.view;
   let episodeRows = [];
   if (table === "dramas") {
-    const { data, error } = await state.supabase.from("episodes").select("id,video_storage_path").eq("drama_id", item.id);
+    const { data, error } = await state.supabase.from("episodes").select("id,video_storage_path,thumbnail_storage_path").eq("drama_id", item.id);
     if (error) {
       setMessage(dashboardMessage, "Could not load the drama’s episodes for deletion. Please try again.", "error");
       return;
@@ -587,8 +723,8 @@ async function deleteCatalogItem(item) {
   }
 
   const description = table === "dramas"
-    ? `Delete “${item.title}” and its ${episodeRows.length} episode${episodeRows.length === 1 ? "" : "s"}? This permanently removes the series, its episodes, and their linked private video files.`
-    : `Delete “${item.title}” permanently${item.video_storage_path ? " and remove its linked private video file" : ""}?`;
+    ? `Delete “${item.title}” and its ${episodeRows.length} episode${episodeRows.length === 1 ? "" : "s"}? This permanently removes the series, episodes, and linked private video and thumbnail files.`
+    : `Delete “${item.title}” permanently${item.video_storage_path || item.thumbnail_storage_path ? " and remove its linked private video and thumbnail files" : ""}?`;
   if (!window.confirm(description)) return;
 
   if (episodeRows.length) {
@@ -609,13 +745,20 @@ async function deleteCatalogItem(item) {
     return;
   }
 
-  const linkedPaths = table === "dramas"
+  const videoPaths = table === "dramas"
     ? episodeRows.map((episode) => episode.video_storage_path)
     : [item.video_storage_path];
-  const storageError = await removeVideoObjects(linkedPaths);
+  const thumbnailPaths = table === "dramas"
+    ? episodeRows.map((episode) => episode.thumbnail_storage_path)
+    : [item.thumbnail_storage_path];
+  const [videoStorageError, thumbnailStorageError] = await Promise.all([
+    removeVideoObjects(videoPaths),
+    removeThumbnailObjects(thumbnailPaths),
+  ]);
+  const storageError = videoStorageError || thumbnailStorageError;
   await loadCatalog();
   setMessage(dashboardMessage, storageError
-    ? "Catalog item deleted, but one or more private video files could not be removed. Check the Videos tab."
+    ? "Catalog item deleted, but one or more private assets could not be removed. Check storage access and try again."
     : table === "dramas" ? "Drama and episodes deleted." : "Catalog item deleted.", storageError ? "error" : "success");
 }
 
@@ -754,11 +897,14 @@ function initializeControls() {
     else openEpisodeEditor();
   });
   el("video-upload-input").addEventListener("change", (event) => uploadVideo(event.currentTarget.files?.[0]));
+  el("episode-thumbnail-input").addEventListener("change", handleThumbnailSelection);
+  el("remove-episode-thumbnail").addEventListener("click", removeEpisodeThumbnailSelection);
   contentList.addEventListener("click", handleCatalogAction);
   dramaForm.addEventListener("submit", saveDrama);
   episodeForm.addEventListener("submit", saveEpisode);
 
   document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
+  episodeDialog.addEventListener("close", resetEpisodeThumbnailState);
   [dramaDialog, episodeDialog, videoPreviewDialog].forEach((dialog) => dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   }));

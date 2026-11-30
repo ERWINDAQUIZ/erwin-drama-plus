@@ -111,6 +111,13 @@
         <div class="number-grid"><div><label for="episode-season">Season</label><input id="episode-season" name="season_number" type="number" min="1" step="1" value="1" required /></div><div><label for="episode-number">Episode</label><input id="episode-number" name="episode_number" type="number" min="1" step="1" required /></div></div>
         <label for="episode-title">Title</label><input id="episode-title" name="title" required maxlength="200" />
         <label for="episode-description">Description</label><textarea id="episode-description" name="description" rows="3" maxlength="5000"></textarea>
+        <div class="thumbnail-field">
+          <label for="episode-thumbnail-input">Episode thumbnail <span class="optional">Optional · private</span></label>
+          <div class="thumbnail-preview-wrap" hidden><img class="thumbnail-preview" id="episode-thumbnail-preview" alt="Episode thumbnail preview" /></div>
+          <input id="episode-thumbnail-input" name="thumbnail_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-describedby="episode-thumbnail-help" />
+          <small class="field-help" id="episode-thumbnail-help">JPEG, PNG, WebP, or AVIF · up to 5 MB. Only authorized admins can view or upload thumbnails.</small>
+          <button class="small-button delete-action thumbnail-remove" id="remove-episode-thumbnail" type="button" hidden>Remove thumbnail</button>
+        </div>
         <label for="episode-video">Supabase video <span class="optional">Optional for drafts</span></label><select id="episode-video" name="video_storage_path"></select><small class="field-help">Choose a video from the private library. Upload files in the Videos tab.</small>
         <details class="legacy-video-details"><summary>Legacy Cloudinary video</summary><label for="episode-cloudinary-id">Cloudinary public ID</label><input id="episode-cloudinary-id" name="cloudinary_public_id" maxlength="500" autocomplete="off" aria-describedby="cloudinary-help" /><small class="field-help" id="cloudinary-help">Keep this only for episodes already hosted on Cloudinary.</small></details>
         <label for="episode-status">Publication status</label><select id="episode-status" name="publication_status"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
