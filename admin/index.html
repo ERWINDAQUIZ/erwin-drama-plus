@@ -47,7 +47,7 @@
           <div>
             <p class="eyebrow">CONTENT STUDIO</p>
             <h1 id="dashboard-heading">Your catalog</h1>
-            <p class="dashboard-subtitle">Manage dramas, episodes, and release status.</p>
+            <p class="dashboard-subtitle">Manage dramas, episodes, video assets, and release status.</p>
           </div>
           <div class="account-actions">
             <span class="account-email" id="account-email"></span>
@@ -73,6 +73,7 @@
             <div class="view-switch" role="tablist" aria-label="Catalog type">
               <button class="view-tab" id="dramas-tab" type="button" role="tab" aria-selected="true" aria-controls="content-list" data-view="dramas">Dramas</button>
               <button class="view-tab" id="episodes-tab" type="button" role="tab" aria-selected="false" aria-controls="content-list" data-view="episodes">Episodes</button>
+              <button class="view-tab" id="videos-tab" type="button" role="tab" aria-selected="false" aria-controls="content-list" data-view="videos">Videos</button>
             </div>
             <label class="search-wrap"><span class="sr-only">Search catalog</span><span class="search-icon" aria-hidden="true">⌕</span><input id="catalog-search" type="search" placeholder="Search titles" /></label>
           </div>
@@ -84,6 +85,9 @@
           </div>
           <p class="dashboard-message" id="dashboard-message" role="status" aria-live="polite"></p>
           <div class="content-list" id="content-list" role="tabpanel" aria-labelledby="dramas-tab"></div>
+          <input class="sr-only" id="video-upload-input" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" aria-label="Choose a drama video to upload" />
+          <progress class="upload-progress" id="upload-progress" max="100" value="0" hidden aria-label="Video upload progress"></progress>
+          <p class="upload-message" id="upload-message" role="status" aria-live="polite"></p>
         </section>
       </section>
     </main>
@@ -107,11 +111,19 @@
         <div class="number-grid"><div><label for="episode-season">Season</label><input id="episode-season" name="season_number" type="number" min="1" step="1" value="1" required /></div><div><label for="episode-number">Episode</label><input id="episode-number" name="episode_number" type="number" min="1" step="1" required /></div></div>
         <label for="episode-title">Title</label><input id="episode-title" name="title" required maxlength="200" />
         <label for="episode-description">Description</label><textarea id="episode-description" name="description" rows="3" maxlength="5000"></textarea>
-        <label for="episode-cloudinary-id">Cloudinary public ID <span class="optional">Optional for drafts</span></label><input id="episode-cloudinary-id" name="cloudinary_public_id" maxlength="500" autocomplete="off" aria-describedby="cloudinary-help" /><small class="field-help" id="cloudinary-help">This is metadata only; uploads and Cloudinary API actions are not enabled.</small>
+        <label for="episode-video">Supabase video <span class="optional">Optional for drafts</span></label><select id="episode-video" name="video_storage_path"></select><small class="field-help">Choose a video from the private library. Upload files in the Videos tab.</small>
+        <details class="legacy-video-details"><summary>Legacy Cloudinary video</summary><label for="episode-cloudinary-id">Cloudinary public ID</label><input id="episode-cloudinary-id" name="cloudinary_public_id" maxlength="500" autocomplete="off" aria-describedby="cloudinary-help" /><small class="field-help" id="cloudinary-help">Keep this only for episodes already hosted on Cloudinary.</small></details>
         <label for="episode-status">Publication status</label><select id="episode-status" name="publication_status"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
         <p class="form-message" data-form-message role="alert" aria-live="polite"></p>
         <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save episode</button></div>
       </form>
+    </dialog>
+
+    <dialog class="editor-dialog video-preview-dialog" id="video-preview-dialog" aria-labelledby="video-preview-title">
+      <div class="video-preview-content">
+        <div class="dialog-heading"><div><p class="eyebrow">PRIVATE VIDEO PREVIEW</p><h2 id="video-preview-title">Video preview</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close preview">×</button></div>
+        <video id="video-preview-player" controls playsinline preload="metadata" aria-label="Selected drama video preview"></video>
+      </div>
     </dialog>
 
     <footer class="site-footer"><span>ERWIN DRAMA+ <span class="footer-dot">/</span> ADMIN</span><span>Original stories • ERWIN AI Studios</span></footer>
