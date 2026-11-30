@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090909" />
+    <meta name="description" content="Secure content management for ERWIN DRAMA+." />
+    <title>Admin | ERWIN DRAMA+</title>
+    <link rel="stylesheet" href="/admin/admin.css" />
+    <script type="module" src="/admin/admin.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="ERWIN DRAMA+ home">ERWIN <span>DRAMA+</span></a>
+      <div class="topbar-right">
+        <span class="admin-badge"><span class="status-dot"></span> ADMIN WORKSPACE</span>
+        <a class="public-link" href="/">Public site</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="login-layout" id="login-view" aria-labelledby="login-heading">
+        <div class="login-intro">
+          <p class="eyebrow">ERWIN AI STUDIOS</p>
+          <h1>Every story<br />starts <em>here.</em></h1>
+          <p class="intro-copy">Manage your drama catalog and episode releases from one secure workspace.</p>
+          <div class="access-note"><span class="lock-mark" aria-hidden="true">◆</span><span>Authorized administrators only. Access is verified against your Supabase account.</span></div>
+        </div>
+        <div class="login-card">
+          <div class="card-kicker">CONTENT MANAGEMENT</div>
+          <h2 id="login-heading">Welcome back</h2>
+          <p class="card-copy">Sign in with your administrator account.</p>
+          <form id="login-form" novalidate>
+            <label for="login-email">Email address</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" inputmode="email" required maxlength="254" placeholder="you@company.com" />
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+            <p class="form-message" id="login-message" role="alert" aria-live="polite"></p>
+            <button class="button button-primary login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="login-footnote">No public sign-up. Admin access must be granted separately.</p>
+        </div>
+      </section>
+
+      <section class="dashboard" id="dashboard-view" hidden aria-labelledby="dashboard-heading">
+        <div class="dashboard-heading">
+          <div>
+            <p class="eyebrow">CONTENT STUDIO</p>
+            <h1 id="dashboard-heading">Your catalog</h1>
+            <p class="dashboard-subtitle">Manage dramas, episodes, and release status.</p>
+          </div>
+          <div class="account-actions">
+            <span class="account-email" id="account-email"></span>
+            <button class="button button-quiet" id="sign-out" type="button">Sign out</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" aria-label="Catalog summary">
+          <article class="stat-card"><span class="stat-label">DRAMAS</span><strong id="drama-count">—</strong><span class="stat-caption">In your catalog</span></article>
+          <article class="stat-card"><span class="stat-label">EPISODES</span><strong id="episode-count">—</strong><span class="stat-caption">Across all dramas</span></article>
+          <article class="stat-card"><span class="stat-label">PUBLISHED</span><strong id="published-count">—</strong><span class="stat-caption">Live catalog items</span></article>
+        </div>
+
+        <section class="catalog-panel" aria-labelledby="catalog-heading">
+          <div class="catalog-header">
+            <div>
+              <p class="eyebrow">LIBRARY</p>
+              <h2 id="catalog-heading">Dramas</h2>
+            </div>
+            <button class="button button-primary" id="new-record" type="button"><span aria-hidden="true">+</span> New drama</button>
+          </div>
+          <div class="catalog-controls">
+            <div class="view-switch" role="tablist" aria-label="Catalog type">
+              <button class="view-tab" id="dramas-tab" type="button" role="tab" aria-selected="true" aria-controls="content-list" data-view="dramas">Dramas</button>
+              <button class="view-tab" id="episodes-tab" type="button" role="tab" aria-selected="false" aria-controls="content-list" data-view="episodes">Episodes</button>
+            </div>
+            <label class="search-wrap"><span class="sr-only">Search catalog</span><span class="search-icon" aria-hidden="true">⌕</span><input id="catalog-search" type="search" placeholder="Search titles" /></label>
+          </div>
+          <div class="filter-row" role="group" aria-label="Filter by publication status">
+            <button class="filter-button" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-button" type="button" data-filter="draft" aria-pressed="false">Draft</button>
+            <button class="filter-button" type="button" data-filter="published" aria-pressed="false">Published</button>
+            <button class="filter-button" type="button" data-filter="archived" aria-pressed="false">Archived</button>
+          </div>
+          <p class="dashboard-message" id="dashboard-message" role="status" aria-live="polite"></p>
+          <div class="content-list" id="content-list" role="tabpanel" aria-labelledby="dramas-tab"></div>
+        </section>
+      </section>
+    </main>
+
+    <dialog class="editor-dialog" id="drama-dialog" aria-labelledby="drama-dialog-title">
+      <form class="editor-form" id="drama-form">
+        <div class="dialog-heading"><div><p class="eyebrow">DRAMA DETAILS</p><h2 id="drama-dialog-title">New drama</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button></div>
+        <label for="drama-title">Title</label><input id="drama-title" name="title" required maxlength="160" />
+        <label for="drama-slug">URL slug</label><input id="drama-slug" name="slug" required maxlength="180" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="slug-help" /><small class="field-help" id="slug-help">Lowercase letters, numbers, and hyphens.</small>
+        <label for="drama-description">Synopsis</label><textarea id="drama-description" name="description" rows="4" maxlength="5000"></textarea>
+        <label for="drama-status">Publication status</label><select id="drama-status" name="publication_status"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
+        <p class="form-message" data-form-message role="alert" aria-live="polite"></p>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save drama</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="editor-dialog" id="episode-dialog" aria-labelledby="episode-dialog-title">
+      <form class="editor-form" id="episode-form">
+        <div class="dialog-heading"><div><p class="eyebrow">EPISODE DETAILS</p><h2 id="episode-dialog-title">New episode</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button></div>
+        <label for="episode-drama">Drama</label><select id="episode-drama" name="drama_id" required></select>
+        <div class="number-grid"><div><label for="episode-season">Season</label><input id="episode-season" name="season_number" type="number" min="1" step="1" value="1" required /></div><div><label for="episode-number">Episode</label><input id="episode-number" name="episode_number" type="number" min="1" step="1" required /></div></div>
+        <label for="episode-title">Title</label><input id="episode-title" name="title" required maxlength="200" />
+        <label for="episode-description">Description</label><textarea id="episode-description" name="description" rows="3" maxlength="5000"></textarea>
+        <label for="episode-cloudinary-id">Cloudinary public ID <span class="optional">Optional for drafts</span></label><input id="episode-cloudinary-id" name="cloudinary_public_id" maxlength="500" autocomplete="off" aria-describedby="cloudinary-help" /><small class="field-help" id="cloudinary-help">This is metadata only; uploads and Cloudinary API actions are not enabled.</small>
+        <label for="episode-status">Publication status</label><select id="episode-status" name="publication_status"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
+        <p class="form-message" data-form-message role="alert" aria-live="polite"></p>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save episode</button></div>
+      </form>
+    </dialog>
+
+    <footer class="site-footer"><span>ERWIN DRAMA+ <span class="footer-dot">/</span> ADMIN</span><span>Original stories • ERWIN AI Studios</span></footer>
+  </body>
+</html>
