@@ -18,5 +18,6 @@ module.exports = (request, response) => {
     return response.status(503).json({ error: "Supabase is not configured." });
   }
 
-  return response.status(200).json({ url, key });
+  const redirectUrl = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || null;
+  return response.status(200).json({ url, key, redirectUrl });
 };

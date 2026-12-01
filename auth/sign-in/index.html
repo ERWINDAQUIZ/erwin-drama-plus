@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090909" />
+  <meta name="description" content="Sign in to your ERWIN DRAMA+ account." />
+  <title>Sign In | ERWIN DRAMA+</title>
+  <link rel="stylesheet" href="/auth/auth.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="/">ERWIN <span>DRAMA+</span></a>
+    <nav class="navlinks" aria-label="Main navigation"><a href="/#series">Series</a><a href="/#movies">Episodes</a><a href="/#originals">Originals</a></nav>
+    <div class="navright"><a class="pill" href="/auth/sign-up/">Create account</a></div>
+  </header>
+  <main class="auth-layout">
+    <section class="auth-copy" aria-label="About ERWIN DRAMA+ members">
+      <div class="eyebrow">ERWIN DRAMA+ MEMBERS</div>
+      <h1>Welcome<br /><em>back.</em></h1>
+      <p>Sign in to continue to your ERWIN DRAMA+ member area and keep your stories close.</p>
+    </section>
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <div class="eyebrow">YOUR ACCOUNT</div>
+      <h2 id="auth-heading">Sign in</h2>
+      <p>Use the email address and password linked to your account.</p>
+      <form class="auth-form" id="sign-in-form">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required maxlength="254" placeholder="you@example.com" />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <p class="auth-message" id="auth-message" role="alert" aria-live="polite"></p>
+        <button class="auth-submit" type="submit">Sign in</button>
+      </form>
+      <p class="auth-links">New to ERWIN DRAMA+? <a href="/auth/sign-up/">Create an account</a></p>
+      <p class="auth-footnote">Your account is secured by Supabase Authentication.</p>
+    </section>
+  </main>
+  <footer class="footer"><span>ERWIN DRAMA+ / ACCOUNT</span><span>Original stories • ERWIN AI Studios</span></footer>
+  <script type="module" src="./page.js"></script>
+</body>
+</html>
