@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090909" />
+  <meta name="description" content="Create an ERWIN DRAMA+ account." />
+  <title>Sign Up | ERWIN DRAMA+</title>
+  <link rel="stylesheet" href="/auth/auth.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="/">ERWIN <span>DRAMA+</span></a>
+    <nav class="navlinks" aria-label="Main navigation"><a href="/#series">Series</a><a href="/#movies">Episodes</a><a href="/#originals">Originals</a></nav>
+    <div class="navright"><a class="pill" href="/auth/sign-in/">Sign in</a></div>
+  </header>
+  <main class="auth-layout">
+    <section class="auth-copy" aria-label="About ERWIN DRAMA+ members">
+      <div class="eyebrow">ERWIN DRAMA+ MEMBERS</div>
+      <h1>Your next<br /><em>story starts here.</em></h1>
+      <p>Create an account to access the member area. We’ll send a confirmation link if email verification is enabled for your Supabase project.</p>
+    </section>
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <div class="eyebrow">JOIN THE STORY</div>
+      <h2 id="auth-heading">Create account</h2>
+      <p>Sign up with your email address and a password.</p>
+      <form class="auth-form" id="sign-up-form">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@example.com" />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="password-help" />
+        <small class="auth-footnote" id="password-help">Use at least 8 characters.</small>
+        <label for="confirm-password">Confirm password</label>
+        <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" required minlength="8" />
+        <p class="auth-message" id="auth-message" role="alert" aria-live="polite"></p>
+        <button class="auth-submit" type="submit">Create account</button>
+      </form>
+      <p class="auth-links">Already a member? <a href="/auth/sign-in/">Sign in</a></p>
+    </section>
+  </main>
+  <footer class="footer"><span>ERWIN DRAMA+ / ACCOUNT</span><span>Original stories • ERWIN AI Studios</span></footer>
+  <script type="module" src="./page.js"></script>
+</body>
+</html>

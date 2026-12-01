@@ -16,7 +16,7 @@
 <header class="nav">
   <a class="brand" href="#home">ERWIN <span>DRAMA+</span></a>
   <nav class="navlinks"><a href="#home">Home</a><a href="#series">Series</a><a href="#movies">Movies</a><a href="#originals">Originals</a></nav>
-  <div class="navright"><button class="pill" onclick="showToast('Membership and sign-in will be enabled in the next development stage.')">Sign In</button></div>
+  <div class="navright"><a class="pill" id="auth-action" href="/auth/sign-in/">Sign In</a></div>
 </header>
 <main id="home">
 <section class="hero">
@@ -41,11 +41,11 @@
 <section class="section" id="movies"><div class="sectionhead"><h2>Episodes • The Hidden CEO</h2><small>Season 1</small></div><div class="episodes">
 <div class="episode"><button onclick="openPlayer('The Hidden CEO','Episode 1 — The Man They Underestimated')">▶ PLAY</button><strong>Episode 1: The Man They Underestimated</strong><small>Free • Pilot episode</small></div>
 <div class="episode"><button onclick="openPlayer('The Hidden CEO','Episode 2 — The Mysterious Call')">▶ PLAY</button><strong>Episode 2: The Mysterious Call</strong><small>Free preview • Coming soon</small></div>
-<div class="episode"><button onclick="showToast('Premium episode access will be connected when payments are configured.')">🔒 UNLOCK</button><strong>Episode 3: The Mafia Council</strong><small>Premium • Coming soon</small></div>
+<div class="episode"><button type="button" onclick="window.location.assign('/membership/')">🔒 UNLOCK</button><strong>Episode 3: The Mafia Council</strong><small>Premium • Coming soon</small></div>
 </div></section>
 </main>
 <footer class="footer"><span>© 2026 ERWIN DRAMA+ • ERWIN AI Studios</span><span>Original stories • Entertainment • Philippines</span><span>Prototype website — streaming and payments not connected yet.</span></footer>
-<div class="modal" id="playerModal" onclick="if(event.target===this)closePlayer()"><div class="modalbox"><button class="close" onclick="closePlayer()">×</button><div class="eyebrow">ERWIN DRAMA+</div><h2 id="playerTitle">The Hidden CEO</h2><div class="screen"><div><div class="play">▶</div><strong id="playerEpisode">Episode 1</strong><p class="note">Add your finished movie or episode video here to enable playback.</p></div></div><p class="note">This demo player is a placeholder. Your actual video hosting, streaming security, user accounts, and payments can be connected during the next development stage.</p></div></div>
+<div class="modal" id="playerModal" onclick="if(event.target===this)closePlayer()"><div class="modalbox"><button class="close" onclick="closePlayer()">×</button><div class="eyebrow">ERWIN DRAMA+</div><h2 id="playerTitle">The Hidden CEO</h2><div class="screen"><div><div class="play">▶</div><strong id="playerEpisode">Episode 1</strong><p class="note">Add your finished movie or episode video here to enable playback.</p></div></div><p class="note">This demo player is a placeholder. Secure streaming and payment entitlements are not configured yet.</p></div></div>
 <div class="toast" id="toast"></div>
 <script>
 function openPlayer(title,episode){window.open("https://player.cloudinary.com/embed/?cloud_name=ibc4i69w&public_id=Beneath_the_Suit_a_King_1795955534212_1","blank")}
@@ -53,5 +53,6 @@ function closePlayer(){document.getElementById('playerModal').classList.remove('
 function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.style.display='block';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 </script>
-</body>:
+<script type="module" src="/auth/site-nav.js"></script>
+</body>
 </html>
