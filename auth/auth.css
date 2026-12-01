@@ -1,5 +1,6 @@
 :root{color-scheme:dark;--auth-bg:#090909;--auth-panel:#151515;--auth-gold:#d7ad5a;--auth-gold-bright:#f4d58c;--auth-muted:#a8a8a8;--auth-cream:#f8f5ef}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 72% 20%,#241a10 0,transparent 38%),var(--auth-bg);color:var(--auth-cream);font-family:Inter,Arial,sans-serif}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit}
@@ -15,7 +16,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .auth-card,.member-card{background:linear-gradient(145deg,#191816,#111);border:1px solid #3a3328;border-radius:14px;padding:30px;box-shadow:0 20px 65px #0008}
 .auth-card .eyebrow,.member-card .eyebrow{color:var(--auth-gold);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700}
 .auth-card h2,.member-card h2{margin:12px 0 8px;font-size:27px;letter-spacing:-.4px}.auth-card>p,.member-card>p{margin:0 0 24px;color:var(--auth-muted);font-size:13px;line-height:1.6}
-.auth-form{display:flex;flex-direction:column;gap:10px}.auth-form label{font-size:12px;font-weight:700;color:#e7e2d9;margin-top:5px}
+.auth-form{display:flex;flex-direction:column;gap:10px}.auth-forgot-link{align-self:flex-end;margin:-2px 0 4px;color:var(--auth-gold-bright);font-size:12px;text-decoration:underline;text-underline-offset:3px}.auth-form label{font-size:12px;font-weight:700;color:#e7e2d9;margin-top:5px}
 .auth-form input{width:100%;min-height:46px;border-radius:8px;border:1px solid #393732;background:#0f0f0e;color:var(--auth-cream);padding:0 13px;outline:none}
 .auth-form input:focus{border-color:var(--auth-gold);box-shadow:0 0 0 3px #d7ad5a24}
 .auth-submit{width:100%;margin-top:10px;border:0;border-radius:8px;padding:13px 18px;background:linear-gradient(135deg,var(--auth-gold-bright),var(--auth-gold));color:#16110a;font-weight:800;cursor:pointer}

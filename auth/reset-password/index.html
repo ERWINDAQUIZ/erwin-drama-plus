@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090909" />
+  <meta name="description" content="Choose a new password for your ERWIN DRAMA+ account." />
+  <title>Reset Password | ERWIN DRAMA+</title>
+  <link rel="stylesheet" href="/auth/auth.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="/">ERWIN <span>DRAMA+</span></a>
+    <nav class="navlinks" aria-label="Main navigation"><a href="/#series">Series</a><a href="/#movies">Episodes</a><a href="/#originals">Originals</a></nav>
+    <div class="navright"><a class="pill" href="/auth/sign-in/">Sign in</a></div>
+  </header>
+  <main class="auth-layout member-layout">
+    <section class="member-card" aria-labelledby="reset-heading">
+      <div class="eyebrow">SECURE YOUR ACCOUNT</div>
+      <h1 id="reset-heading">Choose a <em>new password.</em></h1>
+      <p class="auth-status" id="reset-status" role="status" aria-live="polite">Verifying your password reset link…</p>
+      <form class="auth-form" id="reset-password-form" hidden>
+        <label for="new-password">New password</label>
+        <input id="new-password" name="new-password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="password-help" />
+        <small class="auth-footnote" id="password-help">Use at least 8 characters.</small>
+        <label for="confirm-password">Confirm new password</label>
+        <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" required minlength="8" />
+        <p class="auth-message" id="reset-message" role="alert" aria-live="polite"></p>
+        <button class="auth-submit" type="submit">Save new password</button>
+      </form>
+      <p class="auth-links" id="request-reset-link" hidden><a href="/auth/forgot-password/">Request another reset link</a></p>
+      <p class="auth-links"><a href="/auth/sign-in/">Back to sign in</a></p>
+    </section>
+  </main>
+  <footer class="footer"><span>ERWIN DRAMA+ / ACCOUNT</span><span>Original stories • ERWIN AI Studios</span></footer>
+  <script type="module" src="./page.js"></script>
+</body>
+</html>
