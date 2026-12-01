@@ -19,5 +19,10 @@ module.exports = (request, response) => {
   }
 
   const redirectUrl = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || null;
-  return response.status(200).json({ url, key, redirectUrl });
+  const productionUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const passwordRecoveryRedirectUrl = productionUrl
+    ? new URL("/auth/reset-password/", `https://${productionUrl}`).href
+    : null;
+
+  return response.status(200).json({ url, key, redirectUrl, passwordRecoveryRedirectUrl });
 };
