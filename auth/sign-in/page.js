@@ -3,7 +3,7 @@ import { getRequestedNextPath, getSupabase } from "../client.js";
 const form = document.getElementById("sign-in-form");
 const message = document.getElementById("auth-message");
 const submitButton = form.querySelector('button[type="submit"]');
-const destination = getRequestedNextPath("/");
+const destination = getRequestedNextPath("/membership/");
 
 function showMessage(text, tone = "error") {
   message.textContent = text;
